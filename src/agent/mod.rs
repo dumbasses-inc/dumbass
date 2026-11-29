@@ -107,12 +107,17 @@ impl Agent {
             let calls = response.tool_calls.clone();
 
             let text = response.text.clone();
+            let output_tokens = response
+                .usage
+                .as_ref()
+                .and_then(|usage| usage.output_tokens);
             let message = response.into_message();
             session
                 .record(Event::ModelResponded {
                     request_sequence,
                     cache_hit_tokens,
                     input_tokens,
+                    output_tokens,
                     context_tokens,
                     message: Box::new(message),
                 })

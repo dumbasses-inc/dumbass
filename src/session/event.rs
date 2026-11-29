@@ -34,6 +34,8 @@ pub enum Event {
         cache_hit_tokens: Option<u64>,
         #[serde(default)]
         input_tokens: Option<u64>,
+        #[serde(default)]
+        output_tokens: Option<u64>,
     },
     ToolStarted {
         call_id: String,

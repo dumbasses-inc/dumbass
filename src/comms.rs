@@ -1,4 +1,5 @@
 use crate::{
+    app::RunResult,
     config::provider::ProviderId,
     session::{CacheUsage, Event, SessionData, cache_hit_percent},
 };
@@ -195,8 +196,7 @@ pub enum AppEvent {
         cache_hit_tokens: Option<u64>,
         context_tokens: Option<u64>,
     },
-    Completed,
-    Failed(String),
+    RunFinished(RunResult),
     ToolCall {
         id: String,
         name: String,

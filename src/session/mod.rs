@@ -8,11 +8,13 @@ use std::{
     io,
     path::{Path, PathBuf},
 };
+pub use usage::SessionUsage;
 
 mod cache_usage;
 mod event;
 mod log;
 mod state;
+mod usage;
 
 #[cfg(test)]
 mod tests;

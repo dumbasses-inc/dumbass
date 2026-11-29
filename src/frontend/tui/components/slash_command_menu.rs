@@ -1,5 +1,5 @@
 use super::Component;
-use crate::tui::theme;
+use crate::frontend::tui::theme;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::{
     Frame,

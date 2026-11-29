@@ -317,27 +317,31 @@ impl Tui {
                     return;
                 }
 
-                match self
-                    .commands_tx
-                    .try_send(AppCommand::SubmitPrompt(content.to_string()))
-                {
-                    Ok(()) => {
-                        self.messages.push(MessageComponent::User {
-                            content: content.to_string(),
-                        });
-                        self.prompt.record_submission(content);
-                        self.busy = true;
-                        self.messages.scroll_to_bottom();
-                        self.footer.set_busy_status();
-                    }
-                    Err(error) => self.footer.set_status(error.to_string()),
-                }
+                self.submit_prompt(content);
             }
             _ => {
                 self.prompt.input(Input::from(key));
             }
         }
         self.slash_commands_menu.set_query(&self.prompt.content());
+    }
+
+    pub fn submit_prompt(&mut self, content: String) {
+        match self
+            .commands_tx
+            .try_send(AppCommand::SubmitPrompt(content.clone()))
+        {
+            Ok(()) => {
+                self.messages.push(MessageComponent::User {
+                    content: content.clone(),
+                });
+                self.prompt.record_submission(content);
+                self.busy = true;
+                self.messages.scroll_to_bottom();
+                self.footer.set_busy_status();
+            }
+            Err(error) => self.footer.set_status(error.to_string()),
+        }
     }
 
     fn handle_app_event(&mut self, event: AppEvent) {
@@ -472,17 +476,17 @@ impl Tui {
                 self.busy = true;
                 self.footer.set_busy_status();
             }
-            AppEvent::Completed => {
-                self.messages.fail_running_tools("Cancelled.");
+            AppEvent::RunFinished(result) => {
                 self.busy = false;
-                self.footer.set_default_status();
-            }
-            AppEvent::Failed(error) => {
-                self.busy = false;
-                self.footer.set_status(error.clone());
-                self.messages.fail_running_tools(&error);
-                self.messages
-                    .push(MessageComponent::Error { content: error });
+                if let Some(error) = result.error {
+                    self.footer.set_status(error.clone());
+                    self.messages.fail_running_tools(&error);
+                    self.messages
+                        .push(MessageComponent::Error { content: error });
+                } else {
+                    self.messages.fail_running_tools("Cancelled.");
+                    self.footer.set_default_status();
+                }
             }
             AppEvent::ModelResponse {
                 content,

@@ -4,7 +4,7 @@ use std::{collections::BTreeMap, io, path::PathBuf};
 
 use ai_sdk::Message;
 
-use super::{Event, TurnOutcome};
+use super::{Event, SessionUsage, TurnOutcome};
 use crate::config::provider::ProviderId;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -25,6 +25,10 @@ pub struct State {
     pub model: Option<(ProviderId, String)>,
     pub pending_request: Option<u64>,
     pub outcome: Option<TurnOutcome>,
+    pub response: String,
+    pub error: Option<String>,
+    /// Session-wide reported usage; not reset when conversation context is cleared.
+    pub usage: SessionUsage,
     /// Only the most recent tool batch; prior results remain in context/events.
     pub tools: BTreeMap<String, ToolStatus>,
 }
@@ -110,20 +114,33 @@ impl State {
                 }
                 self.context.push(Message::user(content.clone()));
                 self.outcome = None;
+                self.response.clear();
+                self.error = None;
             }
             Event::ModelRequested => self.pending_request = Some(sequence),
             Event::ModelResponded {
                 message,
                 context_tokens,
+                input_tokens,
+                output_tokens,
+                cache_hit_tokens,
                 ..
             } => {
+                self.usage
+                    .add(*input_tokens, *output_tokens, *cache_hit_tokens);
                 if let Some(tokens) = context_tokens {
                     self.context_tokens = Some(*tokens);
                 }
                 self.pending_request = None;
                 self.tools.clear();
                 self.context.push(message.as_ref().clone());
-                if let Message::Assistant { tool_calls, .. } = message.as_ref() {
+                if let Message::Assistant {
+                    content,
+                    tool_calls,
+                    ..
+                } = message.as_ref()
+                {
+                    self.response.clone_from(content);
                     for call in tool_calls {
                         self.tools.insert(call.id.clone(), ToolStatus::NotStarted);
                         self.context.push(Message::tool_result(
@@ -157,15 +174,18 @@ impl State {
                 self.tools.insert(call_id.clone(), ToolStatus::Interrupted);
                 self.tool_content(call_id).clone_from(content);
             }
-            Event::TurnFinished { outcome, .. } => {
+            Event::TurnFinished { outcome, error } => {
                 self.pending_request = None;
                 self.outcome = Some(*outcome);
+                self.error.clone_from(error);
             }
             Event::ConversationCleared => {
                 self.context_tokens = Some(0);
                 self.context.truncate(1);
                 self.tools.clear();
                 self.outcome = None;
+                self.response.clear();
+                self.error = None;
             }
         }
     }

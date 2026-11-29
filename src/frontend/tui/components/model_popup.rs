@@ -1,7 +1,7 @@
 use super::Component;
 use crate::comms::ModelOption;
 use crate::config::provider::ProviderId;
-use crate::tui::theme;
+use crate::frontend::tui::theme;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::{
     Frame,

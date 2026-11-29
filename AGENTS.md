@@ -20,3 +20,10 @@
 
 - Place domain types and their behavior in the subsystem that owns their meaning, not in modules that merely transport or display them.
 - Keep communication modules focused on commands, events, and protocol payloads; import domain types from their owning modules.
+
+## Application structure
+
+- Keep the CLI argument struct, shared startup, and mode dispatch in `main.rs`, with startup and dispatch directly in `main`.
+- Extract mode-specific behavior into straightforward runners such as `run_tui` and `run_cli`.
+- Prefer direct control flow over pass-through wrappers, generic callbacks, or nested result tuples introduced only to share startup code.
+- Keep small, closely related types in their owning module; do not introduce a separate file for every type.

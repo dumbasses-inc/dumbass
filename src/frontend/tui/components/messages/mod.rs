@@ -1,5 +1,5 @@
-use crate::tui::components::Component;
-use crate::tui::theme;
+use crate::frontend::tui::components::Component;
+use crate::frontend::tui::theme;
 use message::render_message;
 pub use message::{MessageComponent, ToolStatus};
 use ratatui::{

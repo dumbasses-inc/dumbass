@@ -8,6 +8,7 @@ use crate::comms::{AgentEvent, AppCommand, AppEvent};
 
 #[derive(Debug)]
 pub enum AppError {
+    Input(String),
     Wal(io::Error),
     Config(ConfigError),
     Agent(Box<dyn Error + Send + Sync + 'static>),
@@ -25,6 +26,7 @@ pub enum AppError {
 impl fmt::Display for AppError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Input(message) => write!(f, "invalid input: {message}"),
             Self::Wal(error) => write!(
                 f,
                 "event log failed: {error}; stopping to avoid unlogged work"
@@ -47,6 +49,7 @@ impl fmt::Display for AppError {
 impl Error for AppError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
+            Self::Input(_) => None,
             Self::Wal(error) => Some(error),
             Self::Config(error) => Some(error),
             Self::Agent(error) => Some(error.as_ref()),
@@ -102,5 +105,17 @@ impl From<SendError<AgentEvent>> for AppError {
 impl From<TrySendError<AppCommand>> for AppError {
     fn from(error: TrySendError<AppCommand>) -> Self {
         Self::Channel(Box::new(error))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn input_errors_describe_validation_without_an_io_source() {
+        let error = AppError::Input("prompt must not be empty".into());
+        assert_eq!(error.to_string(), "invalid input: prompt must not be empty");
+        assert!(error.source().is_none());
     }
 }

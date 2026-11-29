@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 ai-sdk = { version = "0.1.0", path = "libs/ai-sdk" }
+clap = { version = "4", features = ["derive"] }
 config = { version = "0.15", default-features = false, features = ["toml"] }
 crossterm = { version = "0.29.0", features = ["event-stream"] }
 futures-util = "0.3.34"

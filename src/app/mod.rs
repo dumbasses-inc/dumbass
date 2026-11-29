@@ -1,5 +1,6 @@
 //! In-process backend: runtime clients, model configuration, and turn execution.
 
+use serde::Serialize;
 use tokio::{
     sync::mpsc::{self, Receiver, Sender},
     time::{Duration, MissedTickBehavior, interval},
@@ -19,7 +20,7 @@ use crate::{
     error::AppError,
     model_catalog::Catalog,
     provider_manager::{ModelSelection, ProviderManager},
-    session::{CacheUsage, Event, Session, TurnOutcome},
+    session::{CacheUsage, Event, Session, SessionUsage, Storage, TurnOutcome},
 };
 
 use std::{
@@ -27,6 +28,58 @@ use std::{
     io,
     path::{Path, PathBuf},
 };
+
+/// Latest prompt's result with cumulative usage across the entire session.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct RunResult {
+    pub outcome: TurnOutcome,
+    pub session_id: Option<String>,
+    pub response: String,
+    /// Sum of reported counts across the session; missing reports are skipped.
+    pub usage: SessionUsage,
+    pub error: Option<String>,
+}
+
+impl RunResult {
+    /// Failure before a session or turn could be established.
+    pub fn failed(error: impl Into<String>) -> Self {
+        Self {
+            outcome: TurnOutcome::Failed,
+            session_id: None,
+            response: String::new(),
+            usage: SessionUsage::default(),
+            error: Some(error.into()),
+        }
+    }
+}
+
+impl From<&Session> for RunResult {
+    fn from(session: &Session) -> Self {
+        let session_id = match &session.storage {
+            Storage::Pending(_) => None,
+            Storage::Durable(log) => log
+                .path
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned()),
+        };
+
+        let state = &session.data.state;
+        Self {
+            session_id,
+            outcome: state.outcome.unwrap_or(TurnOutcome::Failed),
+            response: state.response.clone(),
+            usage: state.usage.clone(),
+            error: if state.outcome.is_some() {
+                state.error.clone()
+            } else {
+                Some("turn did not finish".into())
+            },
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;
 
 pub struct App {
     agent: Agent,
@@ -57,10 +110,15 @@ impl App {
         let provider_manager = ProviderManager::from_config(provider_config)?;
 
         let selection = model_config
-            .filter(|model| {
-                catalog.has_model(&model.provider.to_string().to_lowercase(), &model.model)
+            .map(|model| {
+                if !catalog.has_model(&model.provider.to_string().to_lowercase(), &model.model) {
+                    return Err(AppError::Input(format!(
+                        "unknown model '{}' for {}",
+                        model.model, model.provider,
+                    )));
+                }
+                provider_manager.select(model.provider, model.model)
             })
-            .map(|model| provider_manager.select(model.provider, model.model))
             .transpose()?;
 
         let mut session = Session::create(crate::config::home::get_session_store()?)?;
@@ -100,6 +158,18 @@ impl App {
     }
 
     pub async fn run(&mut self) -> Result<(), AppError> {
+        let result = self.run_commands().await;
+        if let Err(error) = &result {
+            let mut run_result = RunResult::from(&self.session);
+            run_result.outcome = TurnOutcome::Failed;
+            run_result.error = Some(error.to_string());
+            // Preserve the original backend error if the frontend has disconnected.
+            let _ = self.events.send(AppEvent::RunFinished(run_result)).await;
+        }
+        result
+    }
+
+    async fn run_commands(&mut self) -> Result<(), AppError> {
         let mut catalog_rx = Self::spawn_catalog_refresh();
 
         self.send_providers().await?;
@@ -215,9 +285,9 @@ impl App {
 
         let Some(selection) = self.selection.as_ref() else {
             self.events
-                .send(AppEvent::Failed(
-                    "No model selected; configure a provider and select a model first".into(),
-                ))
+                .send(AppEvent::RunFinished(RunResult::failed(
+                    "No model selected; configure a provider and select a model first",
+                )))
                 .await?;
             return Ok(false);
         };
@@ -321,11 +391,7 @@ impl App {
                 .map_err(AppError::Wal)?;
             AppEvent::ConversationCleared
         } else {
-            match outcome {
-                Some(Ok(())) => AppEvent::Completed,
-                Some(Err(error)) => AppEvent::Failed(error.to_string()),
-                None => AppEvent::Failed("Turn cancelled. Tools may have changed files.".into()),
-            }
+            AppEvent::RunFinished(RunResult::from(&self.session))
         };
         self.events.send(event).await?;
 

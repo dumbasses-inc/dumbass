@@ -1,5 +1,5 @@
-use crate::tui::components::Component;
-use crate::tui::theme;
+use crate::frontend::tui::components::Component;
+use crate::frontend::tui::theme;
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Style;

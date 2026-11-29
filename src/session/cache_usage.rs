@@ -63,6 +63,7 @@ mod tests {
             }),
             context_tokens: None,
             input_tokens,
+            output_tokens: None,
             cache_hit_tokens,
         }
     }

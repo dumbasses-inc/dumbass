@@ -1,6 +1,6 @@
+use crate::frontend::tui::components::{Component, Spinner};
+use crate::frontend::tui::theme;
 use crate::session::{CacheUsage, cache_hit_percent};
-use crate::tui::components::{Component, Spinner};
-use crate::tui::theme;
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::Style;
@@ -13,7 +13,7 @@ pub struct FooterComponent {
     spinner: Option<Spinner>,
     context_size: Option<u64>,
     context_limit: Option<u64>,
-    pub(in crate::tui) cache_usage: CacheUsage,
+    pub(in crate::frontend::tui) cache_usage: CacheUsage,
 }
 
 impl FooterComponent {
