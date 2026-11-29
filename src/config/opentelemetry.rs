@@ -8,8 +8,8 @@ use serde::Deserialize;
 pub struct OpenTelemetryConfig {
     #[serde(default)]
     pub enabled: bool,
-    /// Required: trace URL, including `/v1/traces`.
-    #[serde(deserialize_with = "deserialize_endpoint")]
+    /// Trace URL, including `/v1/traces`. Validated when telemetry is enabled.
+    #[serde(default)]
     pub endpoint: String,
     #[serde(default = "default_service_name")]
     pub service_name: String,
@@ -54,16 +54,4 @@ fn default_sampling_ratio() -> f64 {
 
 fn default_filter() -> String {
     "sdk=info".into()
-}
-
-fn deserialize_endpoint<'de, D: serde::Deserializer<'de>>(
-    deserializer: D,
-) -> Result<String, D::Error> {
-    let endpoint = String::deserialize(deserializer)?;
-    if endpoint.trim().is_empty() {
-        return Err(serde::de::Error::custom(
-            "opentelemetry.endpoint must not be empty",
-        ));
-    }
-    Ok(endpoint)
 }

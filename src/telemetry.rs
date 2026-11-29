@@ -115,3 +115,30 @@ impl Drop for Operation {
         self.span.record("outcome", self.outcome);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn enabled_telemetry_requires_a_nonempty_endpoint() {
+        for endpoint in ["", " \n"] {
+            let config = OpenTelemetryConfig {
+                enabled: true,
+                endpoint: endpoint.into(),
+                ..Default::default()
+            };
+            assert!(matches!(init(config), Err(AppError::Telemetry(_))));
+        }
+    }
+
+    #[test]
+    fn enabled_telemetry_accepts_a_configured_endpoint() {
+        let config = OpenTelemetryConfig {
+            enabled: true,
+            endpoint: "http://localhost:4318/v1/traces".into(),
+            ..Default::default()
+        };
+        assert!(validate(&config).is_ok());
+    }
+}

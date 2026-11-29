@@ -46,3 +46,58 @@ pub struct ModelConfig {
     pub provider: ProviderId,
     pub model: String,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    #[test]
+    fn disabled_telemetry_loads_from_environment_without_an_endpoint() {
+        let config: AppConfig = Config::builder()
+            .add_source(
+                Environment::with_prefix("SDK")
+                    .prefix_separator("__")
+                    .separator("__")
+                    .source(Some(HashMap::from([(
+                        "SDK__OPENTELEMETRY__ENABLED".into(),
+                        "false".into(),
+                    )]))),
+            )
+            .build()
+            .unwrap()
+            .try_deserialize()
+            .unwrap();
+
+        assert!(!config.opentelemetry.enabled);
+        assert!(config.opentelemetry.endpoint.is_empty());
+        assert!(
+            crate::telemetry::init(config.opentelemetry)
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn disabled_telemetry_loads_from_toml_without_an_endpoint() {
+        for settings in [
+            "",
+            "[opentelemetry]\nenabled = false",
+            "[opentelemetry]\nenabled = false\nendpoint = ''",
+        ] {
+            let config: AppConfig = Config::builder()
+                .add_source(File::from_str(settings, config::FileFormat::Toml))
+                .build()
+                .unwrap()
+                .try_deserialize()
+                .unwrap();
+
+            assert!(!config.opentelemetry.enabled);
+            assert!(
+                crate::telemetry::init(config.opentelemetry)
+                    .unwrap()
+                    .is_none()
+            );
+        }
+    }
+}
