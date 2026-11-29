@@ -341,7 +341,7 @@ mod tests {
         assert!(
             Headless::new(OutputFormat::StreamJson)
                 .write_stream_event(
-                    &StreamEvent::Started,
+                    Some(&StreamEvent::Started),
                     &mut io::Cursor::new(&mut [0_u8; 0][..])
                 )
                 .is_err()
