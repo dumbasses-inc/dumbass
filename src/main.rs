@@ -41,7 +41,7 @@ struct Cli {
     #[arg(short = 'p', long, requires = "prompt")]
     print: bool,
 
-    /// Output representation for --print (text or one final JSON result).
+    /// Output representation for --print (text, json, or stream-json).
     #[arg(long, value_enum, default_value = "text", requires = "print")]
     output_format: OutputFormat,
 
@@ -93,6 +93,7 @@ impl Cli {
 enum OutputFormat {
     Text,
     Json,
+    StreamJson,
 }
 
 impl From<OutputFormat> for headless::OutputFormat {
@@ -100,6 +101,7 @@ impl From<OutputFormat> for headless::OutputFormat {
         match format {
             OutputFormat::Text => Self::Text,
             OutputFormat::Json => Self::Json,
+            OutputFormat::StreamJson => Self::StreamJson,
         }
     }
 }
@@ -344,16 +346,19 @@ mod tests {
     }
 
     #[test]
-    fn output_formats_require_print_and_reject_event_streams() {
-        for (value, expected) in [("text", OutputFormat::Text), ("json", OutputFormat::Json)] {
+    fn output_formats_require_print() {
+        for (value, expected) in [
+            ("text", OutputFormat::Text),
+            ("json", OutputFormat::Json),
+            ("stream-json", OutputFormat::StreamJson),
+        ] {
             let cli =
                 Cli::try_parse_from(["sdk", "-p", "hello", "--output-format", value]).unwrap();
             assert_eq!(cli.output_format, expected);
         }
         assert!(Cli::try_parse_from(["sdk", "--output-format", "json"]).is_err());
-        assert!(
-            Cli::try_parse_from(["sdk", "-p", "hello", "--output-format", "stream-json"]).is_err()
-        );
+        assert!(Cli::try_parse_from(["sdk", "--output-format", "stream-json"]).is_err());
+        assert!(Cli::try_parse_from(["sdk", "-p", "hello", "--output-format", "unknown"]).is_err());
     }
 
     #[test]
