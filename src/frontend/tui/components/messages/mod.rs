@@ -145,7 +145,7 @@ impl Component for MessagesComponent {
             header.height.saturating_sub(1).min(1),
         ));
         let mut spans = vec![Span::styled(
-            "SHEHAB",
+            "SANDEED",
             Style::default()
                 .fg(theme::ACCENT)
                 .add_modifier(Modifier::BOLD),

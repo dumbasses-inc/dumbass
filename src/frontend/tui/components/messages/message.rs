@@ -75,7 +75,7 @@ impl MessageComponent {
             } => {
                 let mut text = Text::from(vec![
                     Line::styled(
-                        "Shehab",
+                        "SANDEED",
                         Style::default()
                             .fg(theme::ACCENT)
                             .add_modifier(Modifier::BOLD),
