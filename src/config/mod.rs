@@ -35,12 +35,17 @@ impl AppConfig {
         Self::load_from(path)
     }
 
-    /// Load an optional TOML file, then apply `SDK__` environment overrides.
+    /// Load an optional TOML file, then apply environment overrides.
     pub fn load_from(path: impl AsRef<Path>) -> Result<Self, ConfigError> {
         Config::builder()
             .add_source(File::from(path.as_ref()).required(false))
             .add_source(
                 Environment::with_prefix("SDK")
+                    .prefix_separator("__")
+                    .separator("__"),
+            )
+            .add_source(
+                Environment::with_prefix("BARQ")
                     .prefix_separator("__")
                     .separator("__"),
             )
@@ -97,6 +102,35 @@ mod tests {
                 .unwrap()
                 .is_none()
         );
+    }
+
+    #[test]
+    fn barq_environment_overrides_legacy_sdk_environment() {
+        let config: AppConfig = Config::builder()
+            .add_source(
+                Environment::with_prefix("SDK")
+                    .prefix_separator("__")
+                    .separator("__")
+                    .source(Some(HashMap::from([(
+                        "SDK__OPENTELEMETRY__ENABLED".into(),
+                        "false".into(),
+                    )]))),
+            )
+            .add_source(
+                Environment::with_prefix("BARQ")
+                    .prefix_separator("__")
+                    .separator("__")
+                    .source(Some(HashMap::from([(
+                        "BARQ__OPENTELEMETRY__ENABLED".into(),
+                        "true".into(),
+                    )]))),
+            )
+            .build()
+            .unwrap()
+            .try_deserialize()
+            .unwrap();
+
+        assert!(config.opentelemetry.enabled);
     }
 
     #[test]

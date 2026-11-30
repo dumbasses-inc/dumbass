@@ -41,7 +41,7 @@ impl Default for OpenTelemetryConfig {
 }
 
 fn default_service_name() -> String {
-    "rusty".into()
+    "barq".into()
 }
 
 fn default_timeout_ms() -> u64 {

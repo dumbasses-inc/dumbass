@@ -3,33 +3,6 @@
 version = 4
 
 [[package]]
-name = "Rusty"
-version = "0.1.0"
-dependencies = [
- "ai-sdk",
- "clap",
- "config",
- "crossterm",
- "futures-util",
- "opentelemetry",
- "opentelemetry-otlp",
- "opentelemetry_sdk",
- "ratatui",
- "ratatui-textarea",
- "reqwest 0.12.28",
- "schemars",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "toml 0.9.12+spec-1.1.0",
- "tool",
- "tracing",
- "tracing-opentelemetry",
- "tracing-subscriber",
-]
-
-[[package]]
 name = "aho-corasick"
 version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -182,6 +155,33 @@ dependencies = [
  "dunce",
  "fs_extra",
  "pkg-config",
+]
+
+[[package]]
+name = "barq"
+version = "0.1.0"
+dependencies = [
+ "ai-sdk",
+ "clap",
+ "config",
+ "crossterm",
+ "futures-util",
+ "opentelemetry",
+ "opentelemetry-otlp",
+ "opentelemetry_sdk",
+ "ratatui",
+ "ratatui-textarea",
+ "reqwest 0.12.28",
+ "schemars",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "toml 0.9.12+spec-1.1.0",
+ "tool",
+ "tracing",
+ "tracing-opentelemetry",
+ "tracing-subscriber",
 ]
 
 [[package]]
