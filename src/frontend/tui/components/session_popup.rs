@@ -1,7 +1,7 @@
 use super::Component;
 use crate::comms::SessionSummary;
 use crate::frontend::tui::theme;
-use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use crossterm::event::{Event as TerminalEvent, KeyCode, KeyEvent, KeyModifiers};
 use ratatui::{
     Frame,
     layout::{Constraint, Layout, Rect},
@@ -88,6 +88,19 @@ impl SessionPopup {
             }
         }
         None
+    }
+
+    pub fn handle_event(&mut self, event: TerminalEvent) -> Option<String> {
+        match event {
+            TerminalEvent::Paste(text) if !self.pending => {
+                if self.search.insert_str(&text) {
+                    self.selected = 0;
+                }
+                None
+            }
+            TerminalEvent::Key(key) => self.handle_key(key),
+            _ => None,
+        }
     }
 }
 

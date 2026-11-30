@@ -2,7 +2,7 @@ use super::Component;
 use crate::comms::ModelOption;
 use crate::config::provider::ProviderId;
 use crate::frontend::tui::theme;
-use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use crossterm::event::{Event as TerminalEvent, KeyCode, KeyEvent, KeyModifiers};
 use ratatui::{
     Frame,
     layout::{Constraint, Layout, Margin, Rect},
@@ -143,6 +143,19 @@ impl ModelPopup {
                 }
                 ModelPopupAction::None
             }
+        }
+    }
+
+    pub fn handle_event(&mut self, event: TerminalEvent) -> ModelPopupAction {
+        match event {
+            TerminalEvent::Paste(text) => {
+                if self.visible && self.search.insert_str(&text) {
+                    self.selected = 0;
+                }
+                ModelPopupAction::None
+            }
+            TerminalEvent::Key(key) => self.handle_key(key),
+            _ => ModelPopupAction::None,
         }
     }
 }

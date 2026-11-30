@@ -233,58 +233,56 @@ impl Tui {
     // Event Handling
 
     async fn handle_terminal_event(&mut self, event: TerminalEvent) {
-        if let TerminalEvent::Mouse(e) = event {
-            if self.is_popup_visible() {
+        if let TerminalEvent::Key(key) = &event {
+            if key.kind == KeyEventKind::Release {
                 return;
             }
-            match e.kind {
+            if key.code == KeyCode::Char('c') && key.modifiers == KeyModifiers::CONTROL {
+                self.should_quit = true;
+                return;
+            }
+        }
+
+        if self.is_popup_visible() {
+            self.handle_popup_event(event);
+            return;
+        }
+        self.handle_main_event(event).await;
+    }
+
+    fn handle_popup_event(&mut self, event: TerminalEvent) {
+        if self.session_popup.visible {
+            if let Some(id) = self.session_popup.handle_event(event) {
+                match self.commands_tx.try_send(AppCommand::ResumeSession(id)) {
+                    Ok(()) => self.resume_pending = true,
+                    Err(error) => self.session_popup.set_error(error.to_string()),
+                }
+            }
+        } else if self.model_popup.visible {
+            let action = self.model_popup.handle_event(event);
+            self.handle_model_popup_action(action);
+        } else if self.provider_popup.visible {
+            let action = self.provider_popup.handle_event(event);
+            self.handle_provider_popup_action(action);
+        }
+    }
+
+    async fn handle_main_event(&mut self, event: TerminalEvent) {
+        if let TerminalEvent::Mouse(mouse) = event {
+            match mouse.kind {
                 MouseEventKind::ScrollUp => self.messages.scroll_up(),
                 MouseEventKind::ScrollDown => self.messages.scroll_down(),
                 _ => {}
             }
             return;
         }
-
-        if let TerminalEvent::Paste(s) = event {
-            self.prompt.insert_text(&s);
+        if let TerminalEvent::Paste(text) = event {
+            self.prompt.insert_text(&text);
             return;
         }
-
-        let key = match event {
-            TerminalEvent::Key(k) => k,
-            _ => return,
+        let TerminalEvent::Key(key) = event else {
+            return;
         };
-
-        if key.kind == KeyEventKind::Release {
-            return;
-        }
-
-        if key.code == KeyCode::Char('c') && key.modifiers == KeyModifiers::CONTROL {
-            self.should_quit = true;
-            return;
-        }
-
-        if self.session_popup.visible {
-            if let Some(id) = self.session_popup.handle_key(key) {
-                match self.commands_tx.try_send(AppCommand::ResumeSession(id)) {
-                    Ok(()) => self.resume_pending = true,
-                    Err(error) => self.session_popup.set_error(error.to_string()),
-                }
-            }
-            return;
-        }
-
-        if self.model_popup.visible {
-            let popup_action = self.model_popup.handle_key(key);
-            self.handle_model_popup_action(popup_action);
-            return;
-        }
-
-        if self.provider_popup.visible {
-            let popup_action = self.provider_popup.handle_key(key);
-            self.handle_provider_popup_action(popup_action);
-            return;
-        }
 
         let action = self.slash_commands_menu.handle_key(key);
         if self.handle_slash_command_menu_action(action).await {

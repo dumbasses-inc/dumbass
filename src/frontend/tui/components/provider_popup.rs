@@ -1,7 +1,7 @@
 use super::Component;
 use crate::config::provider::ProviderId;
 use crate::frontend::tui::theme;
-use crossterm::event::{KeyCode, KeyEvent};
+use crossterm::event::{Event as TerminalEvent, KeyCode, KeyEvent};
 use ratatui::{
     Frame,
     layout::{Constraint, Layout, Rect},
@@ -87,6 +87,24 @@ impl ProviderPopup {
 
     pub fn api_key(&self) -> String {
         self.api_key.lines().join("")
+    }
+
+    pub fn paste(&mut self, text: &str) {
+        match self.screen {
+            Screen::Providers => self.search.insert_str(text),
+            Screen::ApiKey => self.api_key.insert_str(text),
+        };
+    }
+
+    pub fn handle_event(&mut self, event: TerminalEvent) -> ProviderPopupAction {
+        match event {
+            TerminalEvent::Paste(text) => {
+                self.paste(&text);
+                ProviderPopupAction::None
+            }
+            TerminalEvent::Key(key) => self.handle_key(key),
+            _ => ProviderPopupAction::None,
+        }
     }
 
     pub fn set_message(&mut self, message: impl Into<String>) {
@@ -309,5 +327,17 @@ mod tests {
             popup.handle_key(escape),
             ProviderPopupAction::Close
         ));
+    }
+
+    #[test]
+    fn paste_is_inserted_into_the_active_provider_field() {
+        let mut popup = ProviderPopup::new(Vec::new());
+        popup.open();
+        popup.paste("anth");
+        assert_eq!(popup.search.lines().join(""), "anth");
+
+        popup.handle_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+        popup.paste("secret-key");
+        assert_eq!(popup.api_key(), "secret-key");
     }
 }
