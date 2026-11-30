@@ -1,6 +1,10 @@
-# Sandeed
+<p align="center">
+  <img src="public/logo.svg" alt="Sandeed logo" width="160">
+</p>
 
-**A coding agent for your terminal.**
+<h1 align="center">Sandeed</h1>
+
+<p align="center"><strong>A coding agent for your terminal.</strong></p>
 
 Sandeed helps you explore and change code from an interactive terminal UI or
 from a single command. It can read and edit files, write new ones, and run shell
@@ -35,7 +39,7 @@ cargo install --git https://github.com/shehab299/Rusty.git
 
 ## Get started
 
-Launch the UI, or start with a prompt:
+Launch the UI
 
 ```sh
 sandeed
@@ -43,14 +47,14 @@ sandeed "Take a look at this project"
 ```
 
 In the UI, `/connect` sets up a provider and `/models` lets you choose a model.
-For a one-off prompt:
+
+For running in headless mode:
 
 ```sh
 sandeed -p "Summarize this project"
 sandeed -p "Summarize this project" --output-format json
 ```
 
-Run `sandeed --help` for CLI options.
 
 ## Configuration
 
