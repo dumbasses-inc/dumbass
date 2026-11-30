@@ -11,11 +11,8 @@ use crate::{
     agent::Agent,
     comms::{AppCommand, AppEvent, ModelOption, SessionMessage, SessionSummary},
     config::{
-        ModelConfig,
-        provider::{
-            AnthropicConfig, OpenAIConfig, OpenRouterConfig, ProviderConfig, ProviderId,
-            ProvidersConfig,
-        },
+        AppConfig,
+        provider::{AnthropicConfig, OpenAIConfig, OpenRouterConfig, ProviderConfig, ProviderId},
     },
     error::AppError,
     model_catalog::Catalog,
@@ -89,6 +86,7 @@ pub struct App {
     events: Sender<AppEvent>,
     commands: Receiver<AppCommand>,
     session: Session,
+    config: AppConfig,
 }
 
 impl App {
@@ -97,8 +95,7 @@ impl App {
     pub async fn new(
         agent: Agent,
         system_prompt: String,
-        model_config: Option<ModelConfig>,
-        provider_config: ProvidersConfig,
+        config: AppConfig,
         events: Sender<AppEvent>,
         commands: Receiver<AppCommand>,
     ) -> Result<Self, AppError> {
@@ -107,9 +104,11 @@ impl App {
             Err(_) => Catalog::from_internet().await?,
         };
 
-        let provider_manager = ProviderManager::from_config(provider_config)?;
+        let provider_manager = ProviderManager::from_config(config.provider.clone())?;
 
-        let selection = model_config
+        let selection = config
+            .model
+            .clone()
             .map(|model| {
                 if !catalog.has_model(&model.provider.to_string().to_lowercase(), &model.model) {
                     return Err(AppError::Input(format!(
@@ -154,6 +153,7 @@ impl App {
             events,
             commands,
             session,
+            config,
         })
     }
 
@@ -437,8 +437,28 @@ impl App {
             ProviderId::Anthropic => ProviderConfig::Anthropic(AnthropicConfig { api_key }),
         };
 
+        let persisted_provider = config.clone();
+
         match self.provider_manager.configure(config) {
             Ok(provider) => {
+                match persisted_provider {
+                    ProviderConfig::OpenAI(value) => self.config.provider.openai = Some(value),
+                    ProviderConfig::OpenRouter(value) => {
+                        self.config.provider.openrouter = Some(value)
+                    }
+                    ProviderConfig::Anthropic(value) => {
+                        self.config.provider.anthropic = Some(value)
+                    }
+                }
+                if let Err(error) = self.config.save() {
+                    self.events
+                        .send(AppEvent::ProviderConfigurationFailed {
+                            provider,
+                            error: format!("Connected, but could not save configuration: {error}"),
+                        })
+                        .await?;
+                    return Ok(());
+                }
                 // Replace the selected client too when reconnecting its provider.
                 if let Some(selection) = &self.selection
                     && selection.provider() == provider

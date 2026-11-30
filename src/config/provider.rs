@@ -5,10 +5,13 @@ use std::{fmt, str::FromStr};
 
 // No Debug implementations: settings may contain credentials.
 
-#[derive(Clone, Default, Deserialize)]
+#[derive(Clone, Default, Deserialize, serde::Serialize)]
 pub struct ProvidersConfig {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub openai: Option<OpenAIConfig>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub openrouter: Option<OpenRouterConfig>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub anthropic: Option<AnthropicConfig>,
 }
 
@@ -24,17 +27,17 @@ impl ProvidersConfig {
     }
 }
 
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Deserialize, serde::Serialize)]
 pub struct OpenAIConfig {
     pub api_key: String,
 }
 
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Deserialize, serde::Serialize)]
 pub struct OpenRouterConfig {
     pub api_key: String,
 }
 
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Deserialize, serde::Serialize)]
 pub struct AnthropicConfig {
     pub api_key: String,
 }

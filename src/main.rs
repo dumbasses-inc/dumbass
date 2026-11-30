@@ -121,7 +121,7 @@ async fn main() -> ExitCode {
 
         let mut config = AppConfig::load().map_err(AppError::Config)?;
         cli.apply_overrides(&mut config)?;
-        let telemetry_config = config.opentelemetry;
+        let telemetry_config = config.opentelemetry.clone();
 
         let _telemetry = match spawn_blocking(move || telemetry::init(telemetry_config))
             .await
@@ -140,8 +140,7 @@ async fn main() -> ExitCode {
         let mut app = App::new(
             Agent::new(get_tools())?,
             include_str!("../public/prompts/system_prompt.md").into(),
-            config.model,
-            config.provider,
+            config,
             events_tx,
             commands_rx,
         )

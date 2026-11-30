@@ -6,13 +6,16 @@ use crate::config::{
 };
 use config::{Config, ConfigError, Environment, File};
 use serde::Deserialize;
-use std::path::Path;
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
 pub mod home;
 pub mod opentelemetry;
 pub mod provider;
 
-#[derive(Clone, Default, Deserialize)]
+#[derive(Clone, Default, Deserialize, serde::Serialize)]
 pub struct AppConfig {
     #[serde(default)]
     pub opentelemetry: OpenTelemetryConfig,
@@ -22,9 +25,14 @@ pub struct AppConfig {
 }
 
 impl AppConfig {
-    /// Load an optional `config.toml` in the current working directory.
+    pub fn path() -> Result<PathBuf, std::io::Error> {
+        Ok(home::get_agent_root()?.join("config.toml"))
+    }
+
+    /// Load the optional user configuration from the agent's home directory.
     pub fn load() -> Result<Self, ConfigError> {
-        Self::load_from("config.toml")
+        let path = Self::path().map_err(|error| ConfigError::Message(error.to_string()))?;
+        Self::load_from(path)
     }
 
     /// Load an optional TOML file, then apply `SDK__` environment overrides.
@@ -39,9 +47,22 @@ impl AppConfig {
             .build()?
             .try_deserialize()
     }
+
+    pub fn save(&self) -> Result<(), std::io::Error> {
+        let path = Self::path()?;
+        let contents = toml::to_string_pretty(self).map_err(std::io::Error::other)?;
+        let temporary = path.with_extension("toml.tmp");
+        fs::write(&temporary, contents)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&temporary, fs::Permissions::from_mode(0o600))?;
+        }
+        fs::rename(temporary, path)
+    }
 }
 
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Deserialize, serde::Serialize)]
 pub struct ModelConfig {
     pub provider: ProviderId,
     pub model: String,
