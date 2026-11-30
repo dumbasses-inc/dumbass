@@ -40,12 +40,7 @@ impl AppConfig {
         Config::builder()
             .add_source(File::from(path.as_ref()).required(false))
             .add_source(
-                Environment::with_prefix("SDK")
-                    .prefix_separator("__")
-                    .separator("__"),
-            )
-            .add_source(
-                Environment::with_prefix("BARQ")
+                Environment::with_prefix("SANDID")
                     .prefix_separator("__")
                     .separator("__"),
             )
@@ -82,11 +77,11 @@ mod tests {
     fn disabled_telemetry_loads_from_environment_without_an_endpoint() {
         let config: AppConfig = Config::builder()
             .add_source(
-                Environment::with_prefix("SDK")
+                Environment::with_prefix("SANDID")
                     .prefix_separator("__")
                     .separator("__")
                     .source(Some(HashMap::from([(
-                        "SDK__OPENTELEMETRY__ENABLED".into(),
+                        "SANDID__OPENTELEMETRY__ENABLED".into(),
                         "false".into(),
                     )]))),
             )
@@ -105,23 +100,18 @@ mod tests {
     }
 
     #[test]
-    fn barq_environment_overrides_legacy_sdk_environment() {
+    fn sandid_environment_overrides_toml() {
         let config: AppConfig = Config::builder()
+            .add_source(File::from_str(
+                "[opentelemetry]\nenabled = false",
+                config::FileFormat::Toml,
+            ))
             .add_source(
-                Environment::with_prefix("SDK")
+                Environment::with_prefix("SANDID")
                     .prefix_separator("__")
                     .separator("__")
                     .source(Some(HashMap::from([(
-                        "SDK__OPENTELEMETRY__ENABLED".into(),
-                        "false".into(),
-                    )]))),
-            )
-            .add_source(
-                Environment::with_prefix("BARQ")
-                    .prefix_separator("__")
-                    .separator("__")
-                    .source(Some(HashMap::from([(
-                        "BARQ__OPENTELEMETRY__ENABLED".into(),
+                        "SANDID__OPENTELEMETRY__ENABLED".into(),
                         "true".into(),
                     )]))),
             )
