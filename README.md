@@ -10,6 +10,10 @@ Sandeed helps you explore and change code from an interactive terminal UI or
 from a single command. It can read and edit files, write new ones, and run shell
 commands in your project.
 
+<p align="center">
+  <img src="public/screenshot.png" alt="Sandeed terminal interface" width="100%">
+</p>
+
 [Install](#install) · [Get started](#get-started) · [Configuration](#configuration)
 
 ## Why Sandeed?
