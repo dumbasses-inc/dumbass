@@ -2298,7 +2298,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sandid"
+name = "sandeed"
 version = "0.1.0"
 dependencies = [
  "ai-sdk",

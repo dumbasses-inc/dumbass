@@ -2,7 +2,7 @@
 
 use std::{io, path::PathBuf};
 
-/// Resolve and create `.sandid` in the current user's home directory.
+/// Resolve and create `.sandeed` in the current user's home directory.
 pub fn get_agent_root() -> io::Result<PathBuf> {
     let user_home = std::env::home_dir().ok_or_else(|| {
         io::Error::new(
@@ -10,7 +10,7 @@ pub fn get_agent_root() -> io::Result<PathBuf> {
             "Cannot locate the current user's home directory",
         )
     })?;
-    let home = user_home.join(".sandid");
+    let home = user_home.join(".sandeed");
     std::fs::create_dir_all(&home)?;
     Ok(home)
 }
