@@ -560,6 +560,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "dumbass"
+version = "1.0.1"
+dependencies = [
+ "ai-sdk",
+ "clap",
+ "config",
+ "crossterm",
+ "futures-util",
+ "opentelemetry",
+ "opentelemetry-otlp",
+ "opentelemetry_sdk",
+ "ratatui",
+ "ratatui-textarea",
+ "reqwest 0.12.28",
+ "schemars",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "toml 0.9.12+spec-1.1.0",
+ "tool",
+ "tracing",
+ "tracing-opentelemetry",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "dunce"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2295,33 +2322,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502"
 dependencies = [
  "winapi-util",
-]
-
-[[package]]
-name = "sandeed"
-version = "1.0.1"
-dependencies = [
- "ai-sdk",
- "clap",
- "config",
- "crossterm",
- "futures-util",
- "opentelemetry",
- "opentelemetry-otlp",
- "opentelemetry_sdk",
- "ratatui",
- "ratatui-textarea",
- "reqwest 0.12.28",
- "schemars",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "toml 0.9.12+spec-1.1.0",
- "tool",
- "tracing",
- "tracing-opentelemetry",
- "tracing-subscriber",
 ]
 
 [[package]]

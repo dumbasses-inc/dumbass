@@ -41,7 +41,7 @@ impl Default for OpenTelemetryConfig {
 }
 
 fn default_service_name() -> String {
-    "sandeed".into()
+    "dumbass".into()
 }
 
 fn default_timeout_ms() -> u64 {

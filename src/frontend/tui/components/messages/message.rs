@@ -75,7 +75,7 @@ impl MessageComponent {
             } => {
                 let mut text = Text::from(vec![
                     Line::styled(
-                        "SANDEED",
+                        "DUMBASS",
                         Style::default()
                             .fg(theme::ACCENT)
                             .add_modifier(Modifier::BOLD),
@@ -192,7 +192,7 @@ mod tests {
         let area = Rect::new(0, 0, 80, 4);
         let mut buffer = Buffer::empty(area);
         message.widget().render(area, &mut buffer);
-        assert_eq!(buffer[(2, 0)].symbol(), "S");
+        assert_eq!(buffer[(2, 0)].symbol(), "D");
         assert_eq!(buffer[(2, 0)].fg, theme::ACCENT);
         assert_eq!(buffer[(2, 2)].symbol(), "A");
         assert_eq!(buffer[(2, 2)].fg, theme::INK);

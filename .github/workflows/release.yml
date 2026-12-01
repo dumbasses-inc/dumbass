@@ -50,7 +50,7 @@ jobs:
       - name: Verify tag matches package version
         shell: bash
         run: |
-          version=$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "sandeed"))')
+          version=$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "dumbass"))')
           test "${GITHUB_REF_NAME}" = "v${version}"
 
       - name: Build release binary
@@ -67,13 +67,13 @@ jobs:
         shell: bash
         run: |
           staging=$(mktemp -d)
-          cp "target/${{ matrix.target }}/release/sandeed" "$staging/sandeed"
-          tar -czf "sandeed-${{ matrix.target }}.tar.gz" -C "$staging" sandeed
+          cp "target/${{ matrix.target }}/release/dumbass" "$staging/dumbass"
+          tar -czf "dumbass-${{ matrix.target }}.tar.gz" -C "$staging" dumbass
 
       - uses: actions/upload-artifact@v4
         with:
-          name: sandeed-${{ matrix.target }}
-          path: sandeed-${{ matrix.target }}.tar.gz
+          name: dumbass-${{ matrix.target }}
+          path: dumbass-${{ matrix.target }}.tar.gz
           if-no-files-found: error
           retention-days: 1
 
@@ -87,12 +87,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: dist
-          pattern: sandeed-*
+          pattern: dumbass-*
           merge-multiple: true
 
       - name: Generate checksums
         working-directory: dist
-        run: sha256sum sandeed-*.tar.gz > checksums.txt
+        run: sha256sum dumbass-*.tar.gz > checksums.txt
 
       - name: Publish release
         env:

@@ -40,7 +40,7 @@ impl AppConfig {
         Config::builder()
             .add_source(File::from(path.as_ref()).required(false))
             .add_source(
-                Environment::with_prefix("SANDEED")
+                Environment::with_prefix("DUMBASS")
                     .prefix_separator("__")
                     .separator("__"),
             )
@@ -77,11 +77,11 @@ mod tests {
     fn disabled_telemetry_loads_from_environment_without_an_endpoint() {
         let config: AppConfig = Config::builder()
             .add_source(
-                Environment::with_prefix("SANDEED")
+                Environment::with_prefix("DUMBASS")
                     .prefix_separator("__")
                     .separator("__")
                     .source(Some(HashMap::from([(
-                        "SANDEED__OPENTELEMETRY__ENABLED".into(),
+                        "DUMBASS__OPENTELEMETRY__ENABLED".into(),
                         "false".into(),
                     )]))),
             )
@@ -100,18 +100,18 @@ mod tests {
     }
 
     #[test]
-    fn sandeed_environment_overrides_toml() {
+    fn dumbass_environment_overrides_toml() {
         let config: AppConfig = Config::builder()
             .add_source(File::from_str(
                 "[opentelemetry]\nenabled = false",
                 config::FileFormat::Toml,
             ))
             .add_source(
-                Environment::with_prefix("SANDEED")
+                Environment::with_prefix("DUMBASS")
                     .prefix_separator("__")
                     .separator("__")
                     .source(Some(HashMap::from([(
-                        "SANDEED__OPENTELEMETRY__ENABLED".into(),
+                        "DUMBASS__OPENTELEMETRY__ENABLED".into(),
                         "true".into(),
                     )]))),
             )

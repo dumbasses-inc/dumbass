@@ -66,7 +66,7 @@ if git rev-parse --verify --quiet "refs/tags/${tag}" >/dev/null; then
     fail "tag ${tag} already exists"
 fi
 
-printf 'Release Sandeed %s from branch %s on remote %s? [y/N] ' \
+printf 'Release Dumbass %s from branch %s on remote %s? [y/N] ' \
     "$tag" "$branch" "$remote"
 IFS= read -r answer || answer=
 case "$answer" in
@@ -101,7 +101,7 @@ git diff --check
 
 git add Cargo.toml Cargo.lock
 git commit -m "chore: release ${tag}"
-git tag -a "$tag" -m "Sandeed ${tag}"
+git tag -a "$tag" -m "Dumbass ${tag}"
 git push "$remote" "$branch" "$tag"
 
 printf 'Pushed %s. GitHub Actions will build and publish the release.\n' "$tag"

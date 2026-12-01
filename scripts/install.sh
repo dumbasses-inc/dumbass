@@ -2,10 +2,10 @@
 set -eu
 
 REPOSITORY="shehab299/Rusty"
-INSTALL_DIR=${SANDEED_INSTALL_DIR:-"${HOME}/.local/bin"}
+INSTALL_DIR=${DUMBASS_INSTALL_DIR:-"${HOME}/.local/bin"}
 
 fail() {
-    printf 'sandeed installer: %s\n' "$*" >&2
+    printf 'dumbass installer: %s\n' "$*" >&2
     exit 1
 }
 
@@ -32,9 +32,9 @@ case "$os/$arch" in
         ;;
 esac
 
-archive="sandeed-${target}.tar.gz"
-if [ -n "${SANDEED_VERSION:-}" ]; then
-    version=$SANDEED_VERSION
+archive="dumbass-${target}.tar.gz"
+if [ -n "${DUMBASS_VERSION:-}" ]; then
+    version=$DUMBASS_VERSION
     case "$version" in
         v*) ;;
         *) version="v${version}" ;;
@@ -47,7 +47,7 @@ fi
 tmp_dir=$(mktemp -d)
 trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
 
-printf 'Downloading Sandeed (%s)\n' "$target"
+printf 'Downloading Dumbass (%s)\n' "$target"
 curl --fail --silent --show-error --location \
     --proto '=https' --tlsv1.2 \
     "${release_url}/${archive}" -o "${tmp_dir}/${archive}" \
@@ -70,14 +70,14 @@ else
 fi
 [ "$actual" = "$expected" ] || fail "checksum verification failed"
 
-tar -xzf "${tmp_dir}/${archive}" -C "$tmp_dir" sandeed \
-    || fail "release archive does not contain the sandeed executable"
+tar -xzf "${tmp_dir}/${archive}" -C "$tmp_dir" dumbass \
+    || fail "release archive does not contain the dumbass executable"
 
 mkdir -p "$INSTALL_DIR"
-install -m 755 "${tmp_dir}/sandeed" "${INSTALL_DIR}/sandeed"
+install -m 755 "${tmp_dir}/dumbass" "${INSTALL_DIR}/dumbass"
 
-printf 'Installed Sandeed to %s/sandeed\n' "$INSTALL_DIR"
+printf 'Installed Dumbass to %s/dumbass\n' "$INSTALL_DIR"
 case ":${PATH}:" in
     *":${INSTALL_DIR}:"*) ;;
-    *) printf 'Add %s to your PATH to run sandeed.\n' "$INSTALL_DIR" ;;
+    *) printf 'Add %s to your PATH to run dumbass.\n' "$INSTALL_DIR" ;;
 esac

@@ -646,7 +646,7 @@ mod tests {
     #[test]
     fn empty_screen_has_a_compact_header_and_task_invitation() {
         let screen = render(&tui());
-        assert!(screen.contains("SANDEED"));
+        assert!(screen.contains("DUMBASS"));
         assert!(screen.contains("What are we building?"));
         assert!(screen.contains("Ask a question or describe a change"));
         assert!(!screen.contains("┌"));
